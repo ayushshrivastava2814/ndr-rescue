@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NDR ops console</title>
+<style>body{font-family:system-ui;margin:16px}#cards{display:flex;gap:10px;flex-wrap:wrap}.c{border:1px solid #ccc;border-radius:8px;padding:8px 14px}.c b{display:block;font-size:22px}
+main{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px}section{flex:1;min-width:320px}table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid #ddd;padding:5px;text-align:left}tr{cursor:pointer}
+pre{white-space:pre-wrap;background:#f5f5f5;padding:8px}input,select,button{padding:6px}</style>
+<h2>NDR ops console</h2><div id="cards"></div>
+<p><input id="awb" placeholder="AWB"> <input id="key" type="password" placeholder="TMS API key"> <button id="go">Start conversation</button> <span id="link"></span></p>
+<p><select id="fs"><option value="">All statuses</option><option>awaiting_reply</option><option>needs_human</option><option>resolved</option><option>opted_out</option><option>closed_abuse</option></select>
+<select id="fr"><option value="">All reasons</option><option>CUSTOMER_NOT_REACHABLE</option><option>ADDRESS_ISSUE</option><option>FUTURE_DELIVERY_REQUESTED</option><option>CUSTOMER_REFUSED</option><option>COD_NOT_READY</option></select>
+<input id="q" placeholder="Search AWB or brand"></p>
+<main><section><table><thead><tr><th>AWB</th><th>Brand</th><th>Reason</th><th>Status</th><th>Outcome</th></tr></thead><tbody id="rows"></tbody></table></section>
+<section id="detail" hidden><h3 id="title"></h3><a id="chat" target="_blank">Open customer chat</a><pre id="msgs"></pre>
+<button data-a="takeover">Take over</button> <button data-a="release">Give back to bot</button> <input id="reply" placeholder="Reply as human"> <button data-a="send">Send</button><h4>Timeline</h4><pre id="tl"></pre></section></main>
+<script>
+let sel;const post=(u,b)=>fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+const get=async u=>(await fetch(u)).json();
+async function load(){const m=await get('/api/ops/metrics');cards.replaceChildren(...Object.entries(m).map(([k,v])=>{const d=document.createElement('div');d.className='c';d.textContent=k.replaceAll('_',' ');const b=document.createElement('b');b.textContent=v??'-';d.append(b);return d}));
+const list=await get('/api/ops/conversations');rows.replaceChildren(...list.filter(c=>(!fs.value||c.status===fs.value)&&(!fr.value||c.reason===fr.value)&&(c.awb+c.brand).toLowerCase().includes(q.value.toLowerCase())).map(c=>{const tr=document.createElement('tr');for(const v of[c.awb,c.brand,c.reason,c.status,c.outcome||'']){const td=document.createElement('td');td.textContent=v;tr.append(td)}tr.onclick=()=>{sel=c.id;show()};return tr}));if(sel)show()}
+async function show(){const c=await get('/api/ops/conversations/'+sel);detail.hidden=false;title.textContent=c.awb+' ('+c.status+')';chat.href='/chat/'+sel;
+msgs.textContent=c.messages.map(m=>m.from+': '+m.text).join('\n\n');tl.textContent=c.timeline.map(e=>new Date(e.at*1000).toLocaleString()+'  '+e.event+'  '+e.detail).join('\n')}
+document.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{await post(`/api/ops/conversations/${sel}/${b.dataset.a}`,{text:reply.value});if(b.dataset.a==='send')reply.value='';load()});
+go.onclick=async()=>{const r=await post('/api/ops/start',{awb:awb.value.trim(),tms_api_key:key.value.trim()});const d=await r.json();link.textContent=r.ok?'Chat: '+location.origin+'/chat/'+d.conversation_id:d.detail;load()};
+load();setInterval(load,5000);
+</script>

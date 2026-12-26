@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: ndr-rescue
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: ENABLE_EVAL_HOOKS
+        value: "1"
+      - key: CONSOLE_PASSWORD
+        sync: false
