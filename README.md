@@ -36,3 +36,4 @@ Rules-only mode has no model cost. Set COST_PER_MESSAGE_INR to your channel pric
 - A sleeping free host does not send reminders.
 - The LLM fallback has not been tried against a real provider.
 - Voice calls are not built.
+- Not tested against the live TMS sandbox: on 26 Dec (about 2:15 to 3:40 PM IST), `POST /v1/sandbox/tenants` returned HTTP 500 on more than 40 tries. Behaviour is verified only against a local stand-in (`tests/mock_tms.py`).
