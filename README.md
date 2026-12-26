@@ -1,39 +1,51 @@
 # NDR rescue agent
 
-TMS (poll or webhook) -> agent -> web chat -> TMS write-back -> ops console.
+Chats with customers after a failed delivery and writes the outcome to the TMS.
 
-## Run locally
+Live: https://ndr-rescue-f0j2.onrender.com (free host: first request may take about a minute)
+
+## Test login
+Ops console: username `admin`, password `Live@123` (demo only).
+
+## Setup
     pip install -r requirements.txt
     export ENABLE_EVAL_HOOKS=1 CONSOLE_PASSWORD=change-me
-    uvicorn app.main:app --port 8000 --no-access-log
+    python -m uvicorn app.main:app --port 8000 --no-access-log
 
-Open http://localhost:8000 (any username, your password). Enter an AWB and TMS key to start a chat.
+On Windows PowerShell use `$env:NAME="value"` instead of `export`. Settings are listed in `.env.example`.
 
-## Tests and eval
+## Tests
     python -m pytest -q
     python eval/run_eval.py path/to/conversations.jsonl
-
-Against a stand-in TMS with injected 500s and lost responses, the 300 sample conversations score 300/300.
-The rules were written using those samples, so this is **not** an estimate of accuracy on unseen messages.
-
-## Design
-- `app/tms.py`: 30/min limiter per key, backoff, Retry-After, pagination, Idempotency-Key.
-- `app/nlu.py`: rules for four languages. `app/llm.py`: optional fallback, masked text only.
-- `app/agent.py`: state machine. Writes happen only after confirmation (opt-out is immediate).
-- `app/messages.py`: every reply is a fixed template, so no discount or refund can be invented.
-- `brands.json`: allowed actions and languages per brand.
 
 ## Test hooks (ENABLE_EVAL_HOOKS=1)
     POST /api/eval/conversations                {"awb": "...", "tms_api_key": "..."}
     POST /api/eval/conversations/{id}/messages  {"text": "..."}
 
-## Cost per rescued shipment
-Rules-only mode has no model cost. Set COST_PER_MESSAGE_INR to your channel price; the console divides it by rescued shipments. Hosting is not included.
+## Feature status
+| Feature | Status |
+|---|---|
+| Discovery note (docs/discovery.md) | Done |
+| TMS client: retries, limits, pagination, idempotency | Done, tested on a stand-in only |
+| Conversation agent, 4 languages | Done, rule-based |
+| Write-back and timeline | Done, tested on a stand-in only |
+| Ops console and takeover | Done |
+| PII masking, STOP, fixed replies | Done |
+| Eval on 300 samples | 300/300 on a stand-in; rules were written from these samples |
+| Cost per rescued shipment | Calculated once COST_PER_MESSAGE_INR is set |
+| Per-brand config | Actions and languages; no tone setting |
+| Hindi and Tamil script, pincode check | Done |
+| Voice call | Not built |
+
+## AI usage log
+| Date | Tool | What it did |
+|---|---|---|
+| 25-26 Dec | Claude | Explained the brief; wrote the code, tests and documents; guided setup |
+| 26 Dec | Me | Installed and ran the tests, uploaded to GitHub, deployed on Render |
 
 ## Limitations
-- TMS response formats are assumed; the docs do not describe them.
-- SQLite is lost when a free host restarts. Use a persistent disk or database in production.
-- A sleeping free host does not send reminders.
-- The LLM fallback has not been tried against a real provider.
-- Voice calls are not built.
-- Not tested against the live TMS sandbox: on 26 Dec (about 2:15 to 3:40 PM IST), `POST /v1/sandbox/tenants` returned HTTP 500 on more than 40 tries. Behaviour is verified only against a local stand-in (`tests/mock_tms.py`).
+- Not tested against the live TMS: on 26 Dec, `POST /v1/sandbox/tenants` returned HTTP 500 on more than 40 tries.
+- TMS response formats are assumed.
+- SQLite data is lost when the free host restarts.
+- A sleeping host does not send reminders.
+- The optional LLM fallback is untested.
