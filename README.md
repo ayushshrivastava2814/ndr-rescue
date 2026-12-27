@@ -40,9 +40,9 @@ On Windows PowerShell use `$env:NAME="value"` instead of `export`. Settings are 
 ## AI usage log
 | Date | Tool | What it did |
 |---|---|---|
-| 25-26 Dec | Claude | Explained the brief; wrote the code, tests and documents; guided setup |
-| 26 Dec | Me | Installed and ran the tests, uploaded to GitHub, deployed on Render |
-| 27 Dec | Me | Tested reschedule, address update, pincode check and STOP on the live TMS |
+## AI usage log
+- **AI assistance (Claude):** code, tests, documentation and setup guidance (25-27 Dec).
+- **My work:** local setup and test runs, GitHub upload, Render deployment, and live TMS testing of reschedule, address update, pincode check and STOP (26-27 Dec).
 
 ## Limitations
 - Live sandbox tested on 27 Dec: reschedule, address update, pincode check and opt-out.
