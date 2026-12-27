@@ -28,7 +28,7 @@ On Windows PowerShell use `$env:NAME="value"` instead of `export`. Settings are 
 | Discovery note (docs/discovery.md) | Done |
 | TMS client: retries, limits, pagination, idempotency | Done; reschedule and pincode checked on the live sandbox |
 | Conversation agent, 4 languages | Done, rule-based |
-| Write-back and timeline | Done; reschedule checked live, other actions on a stand-in |
+| Write-back and timeline | Done; reschedule, address and opt-out checked live |
 | Ops console and takeover | Done |
 | PII masking, STOP, fixed replies | Done |
 | Eval on 300 samples | 300/300 on a stand-in; rules were written from these samples |
@@ -42,10 +42,12 @@ On Windows PowerShell use `$env:NAME="value"` instead of `export`. Settings are 
 |---|---|---|
 | 25-26 Dec | Claude | Explained the brief; wrote the code, tests and documents; guided setup |
 | 26 Dec | Me | Installed and ran the tests, uploaded to GitHub, deployed on Render |
+| 27 Dec | Me | Tested reschedule, address update, pincode check and STOP on the live TMS |
 
 ## Limitations
-- Not tested against the live TMS: on 26 Dec, `POST /v1/sandbox/tenants` returned HTTP 500 on more than 40 tries.
-- TMS response formats are assumed.
+- Live sandbox tested on 27 Dec: reschedule, address update, pincode check and opt-out.
+- Prepaid and return writes are tested only on a stand-in.
+- Key creation returned HTTP 500 repeatedly on 26 Dec and worked on 27 Dec.
 - SQLite data is lost when the free host restarts.
 - A sleeping host does not send reminders.
 - The optional LLM fallback is untested.
