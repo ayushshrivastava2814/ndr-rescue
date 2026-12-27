@@ -26,9 +26,9 @@ On Windows PowerShell use `$env:NAME="value"` instead of `export`. Settings are 
 | Feature | Status |
 |---|---|
 | Discovery note (docs/discovery.md) | Done |
-| TMS client: retries, limits, pagination, idempotency | Done, tested on a stand-in only |
+| TMS client: retries, limits, pagination, idempotency | Done; reschedule and pincode checked on the live sandbox |
 | Conversation agent, 4 languages | Done, rule-based |
-| Write-back and timeline | Done, tested on a stand-in only |
+| Write-back and timeline | Done; reschedule checked live, other actions on a stand-in |
 | Ops console and takeover | Done |
 | PII masking, STOP, fixed replies | Done |
 | Eval on 300 samples | 300/300 on a stand-in; rules were written from these samples |
