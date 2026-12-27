@@ -38,9 +38,6 @@ On Windows PowerShell use `$env:NAME="value"` instead of `export`. Settings are 
 | Voice call | Not built |
 
 ## AI usage log
-| Date | Tool | What it did |
-|---|---|---|
-## AI usage log
 - **AI assistance (Claude):** code, tests, documentation and setup guidance (25-27 Dec).
 - **My work:** local setup and test runs, GitHub upload, Render deployment, and live TMS testing of reschedule, address update, pincode check and STOP (26-27 Dec).
 
